@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { env } from "../config/env";
 import { dbConnect, isConnected } from "../config/mongo";
 import { CustomError } from "../errors/customError.error";
+import { releaseExpired } from "../services/ticket.service";
 
 const router = Router();
 
@@ -23,16 +24,16 @@ function soloCron(req: Request, _res: Response, next: NextFunction) {
 }
 
 /**
- * GET /api/cron/ping — tarea de ejemplo (ver `crons` en vercel.json).
+ * GET /api/cron/release — libera los boletos de órdenes sin pagar que vencieron.
  * Vercel Cron solo hace GET, de ahí el verbo aunque la tarea escriba.
  */
-router.get("/ping", soloCron, async (_req, res, next) => {
+router.get("/release", soloCron, async (_req, res, next) => {
   try {
     if (!isConnected() && !(await dbConnect())) {
       throw new CustomError("Sin base de datos", 503);
     }
-    console.log("[cron] ping");
-    res.status(200).json({ ok: true, at: new Date().toISOString() });
+    const released = await releaseExpired();
+    res.status(200).json({ ok: true, released, at: new Date().toISOString() });
   } catch (error) {
     next(error);
   }
