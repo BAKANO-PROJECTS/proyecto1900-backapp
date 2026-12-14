@@ -13,7 +13,9 @@
     "compile": "tsc --watch",
     "start": "node dist/index.js",
     "seed:admin": "ts-node-dev --transpile-only src/scripts/seed-admin.ts",
-    "format": "prettier --write 'src/**/*.{ts,json,md}' 'api/**/*.ts'"
+    "format": "prettier --write 'src/**/*.{ts,json,md}' 'api/**/*.ts'",
+    "seed:raffle": "ts-node-dev --transpile-only src/scripts/seed-raffle.ts",
+    "check": "ts-node-dev --transpile-only src/utils/validate.check.ts"
   },
   "dependencies": {
     "axios": "^1.7.9",
