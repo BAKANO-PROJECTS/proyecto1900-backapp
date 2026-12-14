@@ -37,9 +37,18 @@ export const env = {
   ADMIN_PASSWORD: optional("ADMIN_PASSWORD", ""),
   ADMIN_NAME: optional("ADMIN_NAME", "Administración"),
   RESEND_API_KEY: optional("RESEND_API_KEY", ""),
-  RESEND_FROM_EMAIL: optional("RESEND_FROM_EMAIL", "Proyecto1900 <onboarding@resend.dev>"),
+  RESEND_FROM_EMAIL: optional("RESEND_FROM_EMAIL", "Proyecto 1900 <onboarding@resend.dev>"),
   CLOUDINARY_CLOUD_NAME: optional("CLOUDINARY_CLOUD_NAME", ""),
   CLOUDINARY_API_KEY: optional("CLOUDINARY_API_KEY", ""),
   CLOUDINARY_API_SECRET: optional("CLOUDINARY_API_SECRET", ""),
   CRON_SECRET: optional("CRON_SECRET", ""),
+  // Cifrado de datos del comprador: 32 bytes en base64 cada una. Si se pierden,
+  // los datos cifrados no se recuperan: viven solo en el .env y en Vercel.
+  PII_ENCRYPTION_KEY: required("PII_ENCRYPTION_KEY"),
+  PII_HASH_KEY: required("PII_HASH_KEY"),
+  PAYPHONE_TOKEN: optional("PAYPHONE_TOKEN", ""),
+  PAYPHONE_STORE_ID: optional("PAYPHONE_STORE_ID", ""),
+  // Cuánto se guardan los boletos de una orden sin pagar.
+  PAYPHONE_HOLD_MINUTES: Number(optional("PAYPHONE_HOLD_MINUTES", "15")),
+  TRANSFER_HOLD_HOURS: Number(optional("TRANSFER_HOLD_HOURS", "24")),
 } as const;
