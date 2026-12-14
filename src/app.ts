@@ -4,6 +4,7 @@ import http from "http";
 import routerApi from "./routes";
 import { env } from "./config/env";
 import { globalErrorHandler } from "./middlewares/globalErrorHandler.middleware";
+import { securityHeaders } from "./middlewares/security.middleware";
 
 const whitelist = [
   "http://localhost:5173",
@@ -43,8 +44,13 @@ const corsOptions: cors.CorsOptions = {
 export function createApp() {
   const app = express();
 
+  app.disable("x-powered-by");
+  // Vercel pone la IP real del visitante en x-forwarded-for.
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
   app.use(cors(corsOptions));
-  app.use(express.json({ limit: "50mb" }));
+  // Ningún JSON de este API pesa más que esto; los archivos van por multipart.
+  app.use(express.json({ limit: "200kb" }));
 
   app.get("/", (_req, res) => {
     res.send("Server is alive");
