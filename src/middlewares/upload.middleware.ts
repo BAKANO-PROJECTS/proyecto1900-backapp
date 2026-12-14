@@ -8,3 +8,9 @@ export const uploadMiddleware = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
 });
+
+/** Comprobantes: 8 MB, un solo archivo. El tipo se valida en el service. */
+export const receiptUpload = multer({
+  storage,
+  limits: { fileSize: 8 * 1024 * 1024, files: 1 },
+});
