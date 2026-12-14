@@ -21,7 +21,7 @@ function ensureConfig() {
   configured = true;
 }
 
-const DEFAULT_FOLDER = "proyecto1900-backapp";
+const DEFAULT_FOLDER = "proyecto1900";
 
 /** Sube un buffer (multer memoryStorage). */
 export function uploadBuffer(
@@ -58,4 +58,35 @@ export async function uploadImage(
 export async function deleteImage(publicId: string): Promise<void> {
   ensureConfig();
   await cloudinary.uploader.destroy(publicId);
+}
+
+/**
+ * Comprobantes de pago: privados (type "authenticated"). Nadie los abre sin una
+ * URL firmada que solo genera el panel admin.
+ */
+export function uploadPrivate(
+  buffer: Buffer,
+  folder: string,
+): Promise<{ publicId: string; resourceType: string; format: string }> {
+  ensureConfig();
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder, type: "authenticated", resource_type: "auto" },
+      (error, result?: UploadApiResponse) => {
+        if (error || !result) return reject(error || new Error("Cloudinary sin respuesta"));
+        resolve({ publicId: result.public_id, resourceType: result.resource_type, format: result.format });
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+/** URL firmada que vence en `seconds`. */
+export function privateUrl(publicId: string, resourceType: string, format: string, seconds = 600): string {
+  ensureConfig();
+  return cloudinary.utils.private_download_url(publicId, format, {
+    resource_type: resourceType,
+    type: "authenticated",
+    expires_at: Math.floor(Date.now() / 1000) + seconds,
+  });
 }
