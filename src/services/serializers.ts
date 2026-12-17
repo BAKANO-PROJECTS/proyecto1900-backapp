@@ -28,6 +28,11 @@ export function publicRaffle(r: WithId<IRaffle>, soldTickets: number) {
     drawAt: r.drawAt,
     status: r.status,
     rules: r.rules,
+    // Solo se publica mientras está activa y no ha vencido.
+    promo:
+      r.promo?.active && r.promo.endsAt && new Date(r.promo.endsAt).getTime() > Date.now()
+        ? { title: r.promo.title, text: r.promo.text, endsAt: r.promo.endsAt }
+        : null,
     paymentMethods: {
       payphone: r.paymentMethods.payphone && isPayphoneConfigured(),
       transfer: r.paymentMethods.transfer && r.bankAccounts.length > 0,
@@ -49,6 +54,7 @@ export function adminRaffle(r: WithId<IRaffle>, soldTickets: number, reservedTic
     // El admin ve lo configurado, no lo filtrado por credenciales.
     paymentMethods: r.paymentMethods,
     bankAccounts: r.bankAccounts,
+    promo: r.promo ?? { active: false, title: "", text: "", endsAt: null },
     payphoneConfigured: isPayphoneConfigured(),
     reservedTickets,
     createdAt: r.createdAt,
