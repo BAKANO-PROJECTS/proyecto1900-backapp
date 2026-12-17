@@ -77,6 +77,19 @@ function parseInput(body: any, partial: boolean): Partial<IRaffle> {
     out.status = body.status;
   }
   if (has("rules")) out.rules = str(body.rules, 20000);
+  if (has("promo")) {
+    const fin = body.promo?.endsAt ? new Date(body.promo.endsAt) : null;
+    if (fin && Number.isNaN(fin.getTime())) throw new CustomError("Fecha de fin de la promo no válida", 400);
+    out.promo = {
+      active: Boolean(body.promo?.active),
+      title: str(body.promo?.title, 80),
+      text: str(body.promo?.text, 500),
+      endsAt: fin,
+    };
+    if (out.promo.active && (!out.promo.title || !fin)) {
+      throw new CustomError("La promo activa necesita título y fecha de fin", 400);
+    }
+  }
   if (has("paymentMethods")) {
     out.paymentMethods = {
       payphone: Boolean(body.paymentMethods?.payphone),
