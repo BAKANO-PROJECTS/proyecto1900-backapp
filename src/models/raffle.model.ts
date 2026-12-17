@@ -37,6 +37,7 @@ export interface IRaffle {
   drawAt: Date | null;
   status: RaffleStatus;
   rules: string;
+  promo: { active: boolean; title: string; text: string; endsAt: Date | null };
   paymentMethods: { payphone: boolean; transfer: boolean };
   bankAccounts: IBankAccount[];
   winners: IWinner[];
@@ -88,6 +89,12 @@ const raffleSchema = new Schema<IRaffle>(
     drawAt: { type: Date, default: null },
     status: { type: String, enum: RAFFLE_STATUSES, default: "draft", index: true },
     rules: { type: String, default: "" },
+    promo: {
+      active: { type: Boolean, default: false },
+      title: { type: String, default: "" },
+      text: { type: String, default: "" },
+      endsAt: { type: Date, default: null },
+    },
     paymentMethods: {
       payphone: { type: Boolean, default: true },
       transfer: { type: Boolean, default: true },
