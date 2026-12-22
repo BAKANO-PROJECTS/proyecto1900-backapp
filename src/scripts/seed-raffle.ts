@@ -27,9 +27,9 @@ async function main() {
       },
       ticketPrice: 200, // [Por confirmar] $2,00
       totalTickets: 10000, // [Por confirmar]
-      minPerOrder: 1,
+      minPerOrder: 5, // pedido del cliente: vender desde 5 boletos
       maxPerOrder: 50,
-      packs: [1, 3, 5, 10, 20],
+      packs: [5, 10, 20],
       drawAt: new Date("2027-02-27T20:00:00-05:00"), // [Por confirmar] fecha exacta
       status: "active",
       rules:

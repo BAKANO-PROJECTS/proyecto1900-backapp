@@ -3,6 +3,7 @@ import { Order, PaymentMethod } from "../models/order.model";
 import { Buyer } from "../models/buyer.model";
 import { CustomError } from "../errors/customError.error";
 import { env } from "../config/env";
+import { saleLimits } from "../config/sales";
 import { parseBuyer, toInt } from "../utils/validate";
 import { blindIndex, sha256 } from "../utils/pii";
 import { findRaffleOr404 } from "./raffle.service";
@@ -42,7 +43,8 @@ export async function createOrder(body: any) {
   if (raffle.drawAt && raffle.drawAt.getTime() <= Date.now()) {
     throw new CustomError("La venta cerró: el sorteo ya empezó", 409);
   }
-  const quantity = toInt(body?.quantity, "La cantidad", raffle.minPerOrder, raffle.maxPerOrder);
+  const limits = saleLimits(raffle);
+  const quantity = toInt(body?.quantity, "La cantidad", limits.min, limits.max);
   const data = parseBuyer(body?.buyer);
 
   if (method === "payphone" && !(raffle.paymentMethods.payphone && isPayphoneConfigured())) {
