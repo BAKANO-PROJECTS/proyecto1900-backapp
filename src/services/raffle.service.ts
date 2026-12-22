@@ -3,6 +3,7 @@ import { Raffle, IRaffle, RAFFLE_STATUSES } from "../models/raffle.model";
 import { Ticket } from "../models/ticket.model";
 import { CustomError } from "../errors/customError.error";
 import { slugify } from "../utils/slugify";
+import { MIN_TICKETS_PER_ORDER } from "../config/sales";
 import { toInt } from "../utils/validate";
 import { countTaken, releaseExpired } from "./ticket.service";
 import { adminRaffle, publicRaffle } from "./serializers";
@@ -59,7 +60,14 @@ function parseInput(body: any, partial: boolean): Partial<IRaffle> {
   }
   if (has("ticketPrice")) out.ticketPrice = toInt(body.ticketPrice, "El precio", 1, 1_000_000);
   if (has("totalTickets")) out.totalTickets = toInt(body.totalTickets, "La cantidad de boletos", 1, 1_000_000);
-  if (has("minPerOrder")) out.minPerOrder = toInt(body.minPerOrder ?? 1, "El mínimo por compra", 1, 1000);
+  if (has("minPerOrder")) {
+    out.minPerOrder = toInt(
+      body.minPerOrder ?? MIN_TICKETS_PER_ORDER,
+      "El mínimo por compra",
+      MIN_TICKETS_PER_ORDER,
+      1000,
+    );
+  }
   if (has("maxPerOrder")) out.maxPerOrder = toInt(body.maxPerOrder ?? 50, "El máximo por compra", 1, 1000);
   if (has("packs")) {
     const packs = Array.isArray(body.packs) ? body.packs : [];

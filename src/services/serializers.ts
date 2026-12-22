@@ -3,6 +3,7 @@ import { IOrder } from "../models/order.model";
 import { formatTicket } from "./ticket.service";
 import { BuyerPlain } from "./buyer.service";
 import { env } from "../config/env";
+import { saleLimits } from "../config/sales";
 
 type WithId<T> = T & { _id: unknown };
 
@@ -12,6 +13,7 @@ export function isPayphoneConfigured(): boolean {
 
 /** Lo que ve cualquier visitante. Nada de datos personales salvo el nombre enmascarado del ganador. */
 export function publicRaffle(r: WithId<IRaffle>, soldTickets: number) {
+  const limits = saleLimits(r);
   return {
     id: String(r._id),
     slug: r.slug,
@@ -22,9 +24,9 @@ export function publicRaffle(r: WithId<IRaffle>, soldTickets: number) {
     totalTickets: r.totalTickets,
     soldTickets,
     soldPercent: Math.min(100, Math.floor((soldTickets / r.totalTickets) * 100)),
-    minPerOrder: r.minPerOrder,
-    maxPerOrder: r.maxPerOrder,
-    packs: r.packs,
+    minPerOrder: limits.min,
+    maxPerOrder: limits.max,
+    packs: limits.packs,
     drawAt: r.drawAt,
     status: r.status,
     rules: r.rules,

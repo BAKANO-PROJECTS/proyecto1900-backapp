@@ -28,9 +28,9 @@ interface Raffle {
   totalTickets: number
   soldTickets: number    // vendidos (pagados)
   soldPercent: number    // 0-100, entero
-  minPerOrder: number
+  minPerOrder: number    // nunca menos de 5 (src/config/sales.ts)
   maxPerOrder: number
-  packs: number[]        // cantidades sugeridas, ej. [1, 3, 5, 10]
+  packs: number[]        // cantidades sugeridas, ej. [5, 10, 20]
   drawAt: string | null
   status: RaffleStatus
   rules: string          // bases del sorteo, texto plano con saltos de línea
